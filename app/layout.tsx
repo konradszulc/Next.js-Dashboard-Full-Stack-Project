@@ -1,5 +1,7 @@
 import '@/app/ui/global.css';
 /* Imports the global.css, works as intended */
+import { inter } from '@/app/ui/fonts';
+/* Imports the inter variable from fonts.ts*/
 
 export default function RootLayout({
   children,
@@ -8,7 +10,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body className={`${inter.className} antialiased`}>{children}</body>
     </html>
   );
 }
