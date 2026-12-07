@@ -30,11 +30,17 @@ export async function createInvoice(formData: FormData) {
     //monetary values should be in cents in database to prevent Floating point errors 
     const date = new Date().toISOString().split('T')[0];
 
-    await sql` 
+    try {
+        await sql` 
     INSERT INTO invoices (customer_id, amount, status, date)
     VALUES (${customerId}, ${amountInCents}, ${status}, ${date})
     `;
-
+    } catch (error) {
+        console.error(error);
+        return {
+            message: 'Failed to Create Invoice - Database Error'
+        };
+    }
     revalidatePath('/dashboard/invoices');
     //This will revalidate the invoices page so that the new invoice will be displayed after creation
     redirect('/dashboard/invoices');
@@ -50,18 +56,27 @@ export async function updateInvoice(id: string, formData: FormData) {
 
     const amountInCents = amount * 100;
 
-    await sql`
+    //try/catch blocks for both update and create to log message if any issues updating or creating
+    try {
+        await sql`
     UPDATE invoices
     SET customer_id = ${customerId}, amount = ${amountInCents}, status = ${status}
     WHERE id = ${id}
   `;
-
+    } catch (error) {
+        console.error(error);
+        return {
+            message: 'Failed to Update Invoice - Database Error'
+        };
+    }
     revalidatePath('/dashboard/invoices');
     redirect('/dashboard/invoices');
 }
 
 // This function will delete an existing invoice from the database based on the provided id
 export async function deleteInvoice(id: string) {
-  await sql`DELETE FROM invoices WHERE id = ${id}`;
-  revalidatePath('/dashboard/invoices');
+    //will cause error
+    throw new Error('Failed to Delete Invoice');
+    await sql`DELETE FROM invoices WHERE id = ${id}`;
+    revalidatePath('/dashboard/invoices');
 }
