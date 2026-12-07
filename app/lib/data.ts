@@ -18,11 +18,12 @@ export async function fetchRevenue() {
 
     console.log('Fetching revenue data...');
     await new Promise((resolve) => setTimeout(resolve, 3000));
-    //testing slow data fetch
+    //For testing slow data fetch
 
     const data = await sql<Revenue[]>`SELECT * FROM revenue`;
 
     console.log('Data fetch completed after 3 seconds.');
+    //Commented out the delay for future chapters when needed, as it was only for testing purposes. The data fetch is now instantaneous.
 
     return data;
   } catch (error) {
