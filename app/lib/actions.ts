@@ -7,11 +7,18 @@ import postgres from 'postgres';
 
 const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
 
+//Chapter 13: utilizing existing zod schema to validate form data before creating or updating an invoice in the database
 const FormSchema = z.object({
     id: z.string(),
-    customerId: z.string(),
-    amount: z.coerce.number(),
-    status: z.enum(['pending', 'paid']),
+    customerId: z.string({
+        invalid_type_error: 'Please select a customer',
+    }),
+    amount: z.coerce
+        .number()
+        .gt(0, { message: 'Please enter an amount greater than $0.' }),
+    status: z.enum(['pending', 'paid'], {
+        invalid_type_error: 'Please select an invoice status.',
+    }),
     date: z.string(),
 });
 
@@ -19,13 +26,34 @@ const FormSchema = z.object({
 const CreateInvoice = FormSchema.omit({ id: true, date: true });
 const UpdateInvoice = FormSchema.omit({ id: true, date: true });
 
+// Define the State type for the form state, including optional errors and message properties
+export type State = {
+    errors?: {
+        customerId?: string[];
+        amount?: string[];
+        status?: string[];
+    };
+    message?: string | null;
+};
+
 // This function will create a new invoice in the database based on the provided form data
-export async function createInvoice(formData: FormData) {
-    const { customerId, amount, status } = CreateInvoice.parse({
+export async function createInvoice(prevState: State, formData: FormData) {
+    //This Validates form field using Zod
+    const validatedFields = CreateInvoice.safeParse({
         customerId: formData.get('customerId'),
         amount: formData.get('amount'),
         status: formData.get('status'),
     });
+
+    //If Form validation fails, this returns errors early, otherwise, will just conintue
+    if (!validatedFields.success) {
+        return {
+            errors: validatedFields.error.flatten().fieldErrors,
+            message: 'Missing Fields. Failed to Create Invoice.',
+        };
+    }
+    //Prepation of data for being put into database
+    const { customerId, amount, status } = validatedFields.data;
     const amountInCents = amount * 100;
     //monetary values should be in cents in database to prevent Floating point errors 
     const date = new Date().toISOString().split('T')[0];
@@ -36,24 +64,32 @@ export async function createInvoice(formData: FormData) {
     VALUES (${customerId}, ${amountInCents}, ${status}, ${date})
     `;
     } catch (error) {
-        console.error(error);
+        //A specific error will now be shown
         return {
             message: 'Failed to Create Invoice - Database Error'
         };
     }
     revalidatePath('/dashboard/invoices');
-    //This will revalidate the invoices page so that the new invoice will be displayed after creation
+    //This will revalidate the invoices page so that the new invoice will be displayed after creation and redirect the user
     redirect('/dashboard/invoices');
 }
 
 // This function will update an existing invoice in the database based on the provided id and form data
-export async function updateInvoice(id: string, formData: FormData) {
-    const { customerId, amount, status } = UpdateInvoice.parse({
+export async function updateInvoice(id: string, prevState: State, formData: FormData) {
+    const validatedFields = UpdateInvoice.safeParse({
         customerId: formData.get('customerId'),
         amount: formData.get('amount'),
         status: formData.get('status'),
     });
 
+    if (!validatedFields.success) {
+        return {
+            errors: validatedFields.error.flatten().fieldErrors,
+            message: 'Missing Fields. Failed to Create Invoice.',
+        };
+    }
+
+    const { customerId, amount, status } = validatedFields.data;
     const amountInCents = amount * 100;
 
     //try/catch blocks for both update and create to log message if any issues updating or creating
@@ -64,7 +100,6 @@ export async function updateInvoice(id: string, formData: FormData) {
     WHERE id = ${id}
   `;
     } catch (error) {
-        console.error(error);
         return {
             message: 'Failed to Update Invoice - Database Error'
         };
@@ -75,8 +110,8 @@ export async function updateInvoice(id: string, formData: FormData) {
 
 // This function will delete an existing invoice from the database based on the provided id
 export async function deleteInvoice(id: string) {
-    //will cause error
-    throw new Error('Failed to Delete Invoice');
+    //will cause error uncomment for testing
+    //throw new Error('Failed to Delete Invoice');
     await sql`DELETE FROM invoices WHERE id = ${id}`;
     revalidatePath('/dashboard/invoices');
 }
