@@ -72,6 +72,7 @@ export async function createInvoice(prevState: State, formData: FormData) {
         };
     }
     revalidatePath('/dashboard/invoices');
+    revalidatePath('/dashboard'); //revalidates the dashboard page to update the invoice latest status on the dashboard page and total invoices count
     //This will revalidate the invoices page so that the new invoice will be displayed after creation and redirect the user
     redirect('/dashboard/invoices');
 }
@@ -107,6 +108,7 @@ export async function updateInvoice(id: string, prevState: State, formData: Form
         };
     }
     revalidatePath('/dashboard/invoices');
+    revalidatePath('/dashboard'); //revalidates the dashboard page to update the invoice latest status on the dashboard page
     redirect('/dashboard/invoices');
 }
 
@@ -116,6 +118,7 @@ export async function deleteInvoice(id: string) {
     //throw new Error('Failed to Delete Invoice');
     await sql`DELETE FROM invoices WHERE id = ${id}`;
     revalidatePath('/dashboard/invoices');
+    revalidatePath('/dashboard'); //revalidates the dashboard page to update the invoice latest status on the dashboard page and total invoices count
 }
 
 // This function will authenticate a user based on the provided email and password Chapter 14 
