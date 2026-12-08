@@ -8,8 +8,9 @@ import { Metadata } from 'next';
 export const metadata: Metadata = {
   title: { template: '%s | Acme Dashboard', default: 'Acme Dashboard' },
   description: 'The Official Next.js Course Dashboard, built with App Router.',
-  metadataBase: new URL('https://next-learn-dashboard.vercel.sh'),
+  metadataBase: new URL('https://nextjs-dashboard-full-stack.vercel.app'),
 };
+//changed metadataBase to the correct URL for my project.
 
 export default function RootLayout({
   children,
