@@ -4,10 +4,12 @@ import LatestInvoices from '@/app/ui/dashboard/latest-invoices';
 import { lusitana } from '@/app/ui/fonts';
 import { Suspense } from 'react';
 //Suspense provides a stream approach to specific components to defer rendering parts of your application until a condition is met.
-import { RevenueChartSkeleton, LatestInvoicesSkeleton , CardsSkeleton } from '@/app/ui/skeletons';
+import { RevenueChartSkeleton, LatestInvoicesSkeleton, CardsSkeleton } from '@/app/ui/skeletons';
+import { Metadata } from 'next';
 
-
-
+export const metadata: Metadata = {
+    title: 'Home',
+};
 
 export default async function Page() {
 

@@ -25,7 +25,7 @@ export default function Page() {
             <a href="https://nextjs.org/learn/" className="text-blue-500">
               Next.js Learn Course
             </a>
-            , brought to you by Vercel.
+            , brought to you by Vercel. This final project has been created by Konrad Szulc for Full Stack Web Development 2 2026
           </p>
           <Link
             href="/login"
